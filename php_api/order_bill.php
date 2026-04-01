@@ -3,31 +3,38 @@ include 'condb.php';
 header('Content-Type: application/json; charset=utf-8');
 
 try {
-    // ดึงเฉพาะคำสั่งซื้อที่เสร็จแล้ว
-    $stmt = $conn->prepare("
-        SELECT 
-            o.id AS order_id,
-            o.table_no,
-            o.total_price,
-            o.status,
-            oi.product_id,
-            p.product_name AS product_name,
-            oi.quantity,
-            oi.price,
-            (oi.price * oi.quantity) AS subtotal,
-            o.order_date
-        FROM orders o
-        INNER JOIN order_items oi ON o.id = oi.order_id
-        INNER JOIN products p ON oi.product_id = p.product_id
-        WHERE o.status = 'เสร็จแล้ว'
-        ORDER BY o.order_date DESC
-    ");
-    $stmt->execute();
-    $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    echo json_encode(["success" => true, "data" => $orders]);
+$sql = "
+SELECT 
+    o.id AS order_id,
+    o.table_no,
+    o.order_date,
+    i.product_id,
+    p.product_name,
+    i.quantity,
+    i.price,
+    i.status,
+    (i.quantity * i.price) AS subtotal
+FROM orders o
+JOIN order_items i ON o.id = i.order_id
+JOIN products p ON p.product_id = i.product_id
+WHERE i.status = 'เสร็จแล้ว'
+ORDER BY o.id DESC
+";
 
-} catch (PDOException $e) {
-    echo json_encode(["success" => false, "message" => $e->getMessage()]);
+$stmt = $conn->query($sql);
+$data = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+echo json_encode([
+    "success" => true,
+    "data" => $data
+]);
+
+} catch(PDOException $e){
+
+echo json_encode([
+    "success" => false,
+    "message" => $e->getMessage()
+]);
+
 }
-?>

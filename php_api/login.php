@@ -3,7 +3,7 @@ header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Headers: Content-Type");
 header("Content-Type: application/json; charset=utf-8");
 
-include 'condb.php'; // ต้องมี PDO connection เช่น $conn = new PDO(...)
+include 'condb.php';
 
 $data = json_decode(file_get_contents("php://input"), true);
 
@@ -19,7 +19,9 @@ $username = trim($data['username']);
 $password = trim($data['password']);
 
 try {
-    $stmt = $conn->prepare("SELECT * FROM employees WHERE username = ? AND password = ?");
+
+    // ✅ เปลี่ยนเป็นตาราง admin
+    $stmt = $conn->prepare("SELECT id, username FROM admin WHERE username = ? AND password = ?");
     $stmt->execute([$username, $password]);
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -27,10 +29,7 @@ try {
         echo json_encode([
             "success" => true,
             "message" => "Login successful.",
-            "user" => [
-                "id" => $user['emp_id'],
-                "username" => $user['username']
-            ]
+            "user" => $user
         ]);
     } else {
         echo json_encode([
@@ -38,6 +37,7 @@ try {
             "message" => "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง"
         ]);
     }
+
 } catch (PDOException $e) {
     echo json_encode([
         "success" => false,

@@ -33,6 +33,10 @@ const routes = [
     component: () => import("../views/login.vue"),
   },
   {
+  path: "/category/edit/:id",
+  component: () => import("../views/category_edit.vue")
+},
+  {
     path: "/report",
     name: "ReportChart",
     component: () => import("../views/ReportChart.vue"),

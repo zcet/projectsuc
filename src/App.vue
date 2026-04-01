@@ -1,15 +1,17 @@
 <template>
-  <nav class="navbar navbar-expand-lg" style="background-color: #86bfe7ff;">
+  <nav class="navbar navbar-expand-lg pastel-navbar shadow-sm">
     <div class="container">
-      <a class="navbar-brand fw-bold text-white" href="/">MK Shop</a>
+
+      <!-- Brand -->
+      <router-link class="navbar-brand brand-text" to="/">
+        🛍️ Food POS
+      </router-link>
+
       <button
         class="navbar-toggler"
         type="button"
         data-bs-toggle="collapse"
         data-bs-target="#navbarSupportedContent"
-        aria-controls="navbarSupportedContent"
-        aria-expanded="false"
-        aria-label="Toggle navigation"
       >
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -17,48 +19,66 @@
       <div class="collapse navbar-collapse" id="navbarSupportedContent">
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
 
-          <!-- แสดงเฉพาะเมื่อเข้าสู่ระบบแล้ว -->
+          <!-- Logged In -->
           <template v-if="isLoggedIn">  
             <li class="nav-item">
-              <router-link class="nav-link" to="/orders">Orders</router-link>
+              <router-link class="nav-link" to="/orders">
+                📦 Orders
+              </router-link>
             </li>
 
             <li class="nav-item">
-              <router-link class="nav-link" to="/show_orders">Orders Detail</router-link>
+              <router-link class="nav-link" to="/show_orders">
+                📋 Details
+              </router-link>
             </li>
-              <li class="nav-item">
-              <router-link class="nav-link" to="/product_edit">Add Product</router-link>
+
+            <li class="nav-item">
+              <router-link class="nav-link" to="/product_edit">
+                ➕Edit Product
+              </router-link>
             </li>
             <li class="nav-item">
-  <a class="nav-link" href="/report">Report</a>
-</li>
+              <router-link class="nav-link" to="/category/edit/:id">
+                ➕Edit Category
+              </router-link>
+            </li>
+
             <li class="nav-item">
-              <a class="nav-link text-danger" href="#" @click="logout">Logout</a>
+              <router-link class="nav-link" to="/report">
+                📊 Report
+              </router-link>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link logout-btn" href="#" @click="logout">
+                🚪 Logout
+              </a>
             </li>
           </template>
 
-          <!-- แสดงเฉพาะเมื่อยังไม่ได้เข้าสู่ระบบ -->
+          <!-- Not Logged In -->
           <template v-else>
             <li class="nav-item">
-              <router-link class="nav-link" to="/">Menu</router-link>
+              <router-link class="nav-link" to="/">
+                🍽️ Menu
+              </router-link>
             </li>
+
             <li class="nav-item">
-              <router-link class="nav-link" to="/login">Login</router-link>
+              <router-link class="nav-link" to="/login">
+                🔐 Login
+              </router-link>
             </li>
-          
           </template>
 
         </ul>
 
-        <form class="d-flex" role="search" v-if="isLoggedIn">
-          <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search">
-          <button class="btn btn-outline-light" type="submit">Search</button>
-        </form>
+        
       </div>
     </div>
   </nav>
 
-  <!-- แสดงหน้าต่างเนื้อหา -->
   <router-view />
 </template>
 
@@ -71,7 +91,6 @@ export default {
     };
   },
   mounted() {
-    // ตรวจสอบสถานะเมื่อโหลดหน้า
     this.checkLogin();
   },
   methods: {
@@ -80,19 +99,13 @@ export default {
     },
     logout() {
       if (confirm("ต้องการออกจากระบบหรือไม่?")) {
-        // เคลียร์ข้อมูลทั้งหมดที่เกี่ยวข้องกับการล็อกอิน
-        localStorage.removeItem("adminLogin");
-        localStorage.removeItem("username");
-        localStorage.removeItem("token");
+        localStorage.clear();
         this.isLoggedIn = false;
-
-        // กลับไปหน้าเมนูหลัก
         this.$router.push("/");
       }
     },
   },
   watch: {
-    // เมื่อเปลี่ยนเส้นทาง ให้ตรวจสอบสถานะการล็อกอินใหม่
     $route() {
       this.checkLogin();
     },
@@ -100,16 +113,49 @@ export default {
 };
 </script>
 
-
 <style scoped>
-.navbar {
-  background-color: #86bfe7ff !important;
+
+/* 🌈 Pastel Background */
+.pastel-navbar {
+  background: linear-gradient(90deg, #b7e4f9, #d0f4de);
+  height: 80px;
 }
+
+.brand-text {
+  font-weight: 600;
+  font-size: 20px;
+  color: #2c3e50 !important;
+  letter-spacing: 0.5px;
+}
+
 .nav-link {
-  color: white !important;
+  color: #34495e !important;
   font-weight: 500;
+  transition: all 0.2s ease;
 }
+
 .nav-link:hover {
-  text-decoration: underline;
+  color: #1d3557 !important;
+  transform: translateY(-1px);
 }
+
+.logout-btn {
+  color: #e63946 !important;
+  font-weight: 600;
+}
+
+
+.search-box input {
+  border-radius: 20px;
+  border: none;
+  padding-left: 15px;
+  background-color: #ffffffcc;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+.search-box input:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px #a8dadc;
+}
+
 </style>
